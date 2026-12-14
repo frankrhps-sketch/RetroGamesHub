@@ -1,6 +1,6 @@
 # RetroGamesHub
-#### Video Demo: [https://youtu.be](https://youtube.com)
-#### GitHub: [frankrhps-sketch](https://github.com)
+#### Video Demo: [Watch the Demo on YouTube](https://www.youtube.com/watch?v=-_SCQalRPbQ)
+#### GitHub: [frankrhps-sketch](https://github.com/frankrhps-sketch/RetroGamesHub)
 #### Description:
 
 **RetroGamesHub** is a portable, browser-based retro gaming library and emulation hub built with Python, Flask, SQLite, HTML/CSS, and JavaScript. Designed to be accessible to everyday, non-technical users while remaining extensible for developers, the application lets anyone upload legally owned or homebrew ROM files across 16+ classic consoles (or specify any custom Libretro/EmulatorJS core), play directly in any mobile, tablet, or desktop web browser, and cast or sync their session to a television or secondary screen.
