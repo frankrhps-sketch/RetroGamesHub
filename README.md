@@ -4,7 +4,7 @@
 #### Description:
 
 
-**RetroGamesHub** is a portable, browser-based retro gaming library and emulation hub built with Python, Flask, SQLite, HTML/CSS, and JavaScript. Designed to be accessible to everyday, non-technical users while remaining extensible for developers, the application lets anyone upload legally owned or homebrew ROM files across 16+ classic consoles (or specify any custom Libretro/EmulatorJS core), play directly in any mobile, tablet, or desktop web browser, and cast or sync their session to a television or secondary screen.This project is a refactored Python adaptation of my original CS50x final project, restructured into top-level modular functions with automated pytest unit tests for CS50P.
+**RetroGamesHub** is a portable, browser-based retro gaming library and emulation hub built with Python, Flask, SQLite, HTML/CSS, and JavaScript. Designed to be accessible to everyday, non-technical users while remaining extensible for developers, the application lets anyone upload legally owned or homebrew ROM files across 16+ classic consoles (or specify any custom Libretro/EmulatorJS core), play directly in any mobile, tablet, or desktop web browser, and cast or sync their session to a television or secondary screen. This project is a refactored Python adaptation of my original CS50x final project, restructured into top-level modular functions with automated pytest unit tests for CS50P.
 
 
 ## Key Features
@@ -23,10 +23,11 @@
 
 
 ```text
-project/
-├── project.py                  # Main Flask application, routes, custom console handler, and JSON sync API
+RetroGamesHub/
+├── project.py              # Main Flask application, routes, custom console handler, and JSON sync API
+├── test_project.py         # Pytest unit tests for project.py
 ├── config.py               # Centralized settings for paths, allowed extensions, 16 console cores, and Cast IDs
-├── requirements.txt        # Python package dependencies (Flask, Werkzeug)
+├── requirements.txt        # Python package dependencies (Flask, Werkzeug, pytest)
 ├── README.md               # Project documentation, setup instructions, and attributions
 ├── .gitignore              # Excludes local databases, EmulatorJS binaries, and user-uploaded ROMs
 ├── static/
@@ -43,28 +44,28 @@ project/
     ├── upload.html         # Form interface for uploading ROMs, cover art, or custom console/core pairs
     ├── play.html           # Fullscreen EmulatorJS player configured dynamically per console core
     └── receiver.html       # Clutter-free widescreen TV display for Chromecast and second-screen browsers
-
+```
 ---
 
 ## File-by-File Breakdown
 
 - **`config.py`:** Separates configuration from application logic using relative `os.path` directories so the project runs identically on Windows, macOS, and Linux. Defines `ALLOWED_ROM_EXTENSIONS` across 26 file formats and maps 16 human-readable console names to their corresponding EmulatorJS core identifiers.
-- **`project.py`:** Initializes the Flask server and automatically executes `init_db()` on startup to create the `games` table in SQLite if it does not exist. Handles four primary web routes (`/`, `/upload`, `/play/<int:game_id>`, `/receiver`) and a JSON endpoint (`/api/now-playing`) that tracks the active game for TV Mode synchronization. Dynamically merges `config.SUPPORTED_CONSOLES` with custom console names stored in `games.db`.
+- **`project.py`:** Initializes the Flask server and automatically executes `init_db()` on startup to create the `games` table in SQLite if it does not exist. Handles five primary web routes (`/`, `/upload`, `/delete/<int:game_id>`, `/play/<int:game_id>`, `/receiver`) and a JSON endpoint (`/api/now-playing`) that tracks the active game for TV Mode synchronization. Dynamically merges `config.SUPPORTED_CONSOLES` with custom console names stored in `games.db`.
 - **`templates/layout.html`:** Provides the shared HTML5 shell, inline SVG emoji favicon, sticky navigation bar, flash message alerts, and an interactive `<dialog>` modal explaining how to cast to a TV alongside optional developer Cast ID settings.
 - **`templates/index.html`:** Renders the searchable, filterable card grid of uploaded games. Attaches `data-game-id` attributes to Cast buttons so JavaScript can trigger casting cleanly without inline template expressions.
 - **`templates/upload.html`:** Provides a multipart file upload form allowing users to select from 16 built-in consoles or choose **Other / Custom Console...** to dynamically reveal fields for a custom platform name and EmulatorJS core ID.
-- **`templates/play.html`:** Configures global `EJS_*` variables (`EJS_core`, `EJS_gameUrl`, `EJS_pathtodata`, `EJS_threads = false`) and loads EmulatorJS locally from `static/emulatorjs/data/loader.js` for reliable, offline-capable gameplay.
+- **`templates/play.html`:** Configures global `EJS_*` variables (`EJS_core`, `EJS_gameUrl`, `EJS_pathtodata`, `EJS_threads = false`) and loads EmulatorJS locally from `static/emulatorjs/data/loader.js`.
 - **`templates/receiver.html`:** A minimal widescreen interface designed for televisions. Displays an idle prompt until a game is pushed from the controller screen, then reveals the selected game's box art, console badge, and launch button.
 - **`static/styles.css`:** Implements CSS custom properties (`--bg`, `--surface`, `--primary`, `--accent`), responsive CSS Grid auto-fill cards, and mobile breakpoints (`@media (max-width: 480px)`).
 - **`static/sender.js`:** Manages the Cast guide modal, stores optional user-entered Google Cast App IDs in `localStorage` (`retrogameshub_cast_app_id`), sends POST requests to `/api/now-playing`, and transmits custom namespace messages (`urn:x-cast:com.retrogameshub.cast`) when a Chromecast session is active.
 - **`static/receiver.js`:** Listens for incoming custom messages via `cast.framework.CastReceiverContext` when running on a Chromecast, while simultaneously polling `/api/now-playing` every 2 seconds so standard Smart TV or second-monitor browsers stay synchronized without requiring a Google Developer account.
 - **`static/gamepad.js`:** Uses `navigator.getGamepads()` and `requestAnimationFrame` to let users browse game cards left/right with a physical USB or Bluetooth controller D-pad/analog stick and launch the focused game with the primary action button.
-- **`test_project.py : Automated pytest unit test suite verifying file extension validation (test_allowed_file), console/core resolution (test_resolve_console_core), and temporary SQLite database initialization (test_init_db).
+- **`test_project.py`:** Automated pytest unit test suite verifying file extension validation (test_allowed_file), console/core resolution (test_resolve_console_core), and temporary SQLite database initialization (test_init_db).
 ---
 
 ## Design Choices & Technical Trade-Offs
 
-1. **Local EmulatorJS Hosting vs. External CDNs:** Initially, EmulatorJS was loaded via external CDNs (`cdn.emulatorjs.org` and `cdn.jsdelivr.net`). However, DNS/network timeouts and strict browser cross-origin isolation rules (`SharedArrayBuffer`) caused intermittent black screens. Hosting EmulatorJS locally under `static/emulatorjs/` with `EJS_threads = false` eliminated network timeouts and made the entire gaming environment self-contained and offline-ready.
+1. **Local EmulatorJS Hosting vs. External CDNs:** Initially, EmulatorJS was loaded via external CDNs (`cdn.emulatorjs.org` and `cdn.jsdelivr.net`). However, DNS/network timeouts and strict browser cross-origin isolation rules (`SharedArrayBuffer`) caused intermittent black screens. Hosting EmulatorJS locally under `static/emulatorjs/` with `EJS_threads = false` eliminated network timeouts.
 2. **Extensible Console Architecture:** Rather than hard-coding a fixed list of consoles into HTML or SQL constraints, storing both the display `console` name and the EmulatorJS `core` string in SQLite allows users to add unsupported or niche platforms (such as PSP, Sega Saturn, or ColecoVision) directly from the UI without modifying backend code.
 3. **Dual-Mode Casting Architecture:** Relying exclusively on the Google Cast Custom Web Receiver SDK would prevent users without a paid Google Cast Developer account—or users running the app in local/sandboxed environments like GitHub Codespaces—from casting. Combining the official Google Cast SDK with a built-in `/receiver` polling endpoint and Chrome tab-casting instructions ensures that *any* user can cast to a TV out of the box while preserving native Cast SDK functionality for developers.
 4. **Database & Asset Portability:** Rather than requiring manual SQL schema imports or hard-coded local paths, `project.py` auto-creates `games.db` and upload directories at runtime. Commercial ROMs and third-party emulator binaries are excluded via `.gitignore` so the repository stays lightweight and compliant with copyright and CS50 academic honesty guidelines.
