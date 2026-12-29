@@ -1,0 +1,16 @@
+# Python & pytest cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local SQLite database
+*.db
+games.db
+
+# EmulatorJS binaries and user-uploaded ROMs & covers
+static/emulatorjs/
+static/roms/*
+static/covers/*
+!static/roms/.gitkeep
+!static/covers/.gitkeep
+!static/roms/2048.nes
